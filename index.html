@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basics of Cybersecurity — CCNP</title>
+<style>
+  :root {
+    --orange: #E8732A;
+    --yellow: #F5C518;
+    --green: #5BA83C;
+    --blue: #2F77C0;
+    --orange-light: #FEF0E6;
+    --yellow-light: #FEFAE5;
+    --green-light: #EBF7E4;
+    --blue-light: #E5F0FC;
+    --dark: #1C1C2E;
+    --text: #222;
+    --muted: #666;
+    --border: #e0e0e0;
+    --bg: #F8F8F8;
+    --white: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  .top-stripe { display: flex; height: 6px; }
+  .top-stripe span { flex: 1; }
+
+  .header { background: var(--dark); color: white; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .header-logo { display: flex; gap: 4px; align-items: center; }
+  .puzzle { width: 14px; height: 20px; border-radius: 3px; }
+  .header-title { font-size: 14px; color: rgba(255,255,255,0.65); margin-left: 10px; }
+  .slide-counter { font-size: 13px; color: rgba(255,255,255,0.45); }
+
+  .main { flex: 1; display: flex; max-width: 960px; width: 100%; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+  .sidebar { width: 210px; flex-shrink: 0; }
+  .content { flex: 1; min-width: 0; }
+
+  .nav-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.5rem 0.8rem 0.25rem; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 0.55rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); transition: all 0.15s; margin-bottom: 2px; border: none; background: none; text-align: left; width: 100%; }
+  .nav-item:hover { background: white; color: var(--text); }
+  .nav-item.active { background: white; color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .slide { display: none; animation: fadeIn 0.2s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide-tag { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .slide-title { font-size: 26px; font-weight: 700; color: var(--dark); margin-bottom: 0.35rem; line-height: 1.2; }
+  .slide-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.4rem; }
+
+  .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; transition: all 0.15s; }
+  .card.clickable { cursor: pointer; }
+  .card.clickable:hover { border-color: #bbb; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card.expanded { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .card-head { display: flex; align-items: center; gap: 10px; }
+  .card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .card-name { font-weight: 600; font-size: 15px; }
+  .card-chevron { margin-left: auto; font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+  .card.expanded .card-chevron { transform: rotate(180deg); }
+  .card-body { display: none; padding-top: 0.75rem; font-size: 14px; color: var(--muted); line-height: 1.7; border-top: 1px solid var(--border); margin-top: 0.75rem; }
+  .card.expanded .card-body { display: block; }
+
+  .tip { border-radius: 10px; padding: 0.8rem 1rem; font-size: 14px; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; margin-top: 1rem; }
+  .tip-icon { font-size: 18px; flex-shrink: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.4rem; }
+  .stat { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 700; }
+  .stat-text { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: none; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; color: var(--muted); }
+  .tab.active { color: white; border-color: transparent; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .checklist { list-style: none; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 0.75rem 4px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.5; cursor: pointer; border-radius: 6px; transition: background 0.1s; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: rgba(0,0,0,0.02); }
+  .check-circle { width: 24px; height: 24px; border-radius: 50%; border: 2px solid; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .check-circle svg { opacity: 0; transition: opacity 0.15s; }
+  .check-circle.done svg { opacity: 1; }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--muted); }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 1rem; }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.3s; }
+  .progress-text { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .pw-input { width: 100%; padding: 10px 14px; font-size: 15px; border: 1.5px solid var(--border); border-radius: 8px; outline: none; transition: border-color 0.15s; background: white; }
+  .pw-input:focus { border-color: var(--blue); }
+  .strength-bar { height: 6px; background: var(--border); border-radius: 3px; margin: 8px 0 4px; overflow: hidden; }
+  .strength-fill { height: 100%; border-radius: 3px; transition: width 0.3s, background 0.3s; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pw-box { border-radius: 8px; padding: 0.9rem; }
+  .pw-box-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .pw-example { font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.9; }
+
+  .email-mock { background: #f5f5f5; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 13px; margin: 0.75rem 0; }
+  .email-header { background: white; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .email-row { display: flex; gap: 8px; margin-bottom: 4px; align-items: flex-start; }
+  .email-label { color: var(--muted); min-width: 60px; }
+  .email-body { padding: 0.75rem 1rem; line-height: 1.7; color: #444; }
+  .flag { display: inline-block; background: var(--orange); color: white; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-left: 5px; vertical-align: middle; }
+
+  .scam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scam-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: all 0.15s; }
+  .scam-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .scam-card.expanded .scam-desc { display: block; }
+  .scam-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .scam-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .scam-desc { display: none; font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+  .step-list { list-style: none; counter-reset: steps; }
+  .step-item { counter-increment: steps; display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start; }
+  .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; flex-shrink: 0; margin-top: 1px; }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 600; font-size: 14px; color: var(--dark); margin-bottom: 3px; }
+  .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .info-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+  .info-card-title { font-weight: 600; font-size: 14px; color: var(--dark); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .info-card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── Cover slide ── */
+  .cover { text-align: center; padding: 2rem 1rem 1rem; }
+  .cover-logo { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.5rem; }
+  .cover-puzzle { width: 28px; height: 40px; border-radius: 5px; }
+  .cover-title { font-size: 38px; font-weight: 800; color: var(--dark); line-height: 1.1; margin-bottom: 0.5rem; }
+  .cover-title span { color: var(--blue); }
+  .cover-sub { font-size: 16px; color: var(--muted); margin-bottom: 2rem; }
+  .cover-divider { display: flex; gap: 0; height: 4px; border-radius: 2px; overflow: hidden; width: 120px; margin: 0 auto 2rem; }
+  .cover-divider span { flex: 1; }
+  .cover-org { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .cover-badges { display: flex; gap: 10px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+  .cover-badge { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+
+  /* ── Outro slide ── */
+  .outro { text-align: center; padding: 1.5rem 1rem; }
+  .outro-title { font-size: 30px; font-weight: 800; color: var(--dark); margin-bottom: 0.5rem; }
+  .outro-sub { font-size: 15px; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .outro-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.5rem; text-align: left; }
+  .outro-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; }
+  .outro-card-num { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .outro-card-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .outro-logo { display: flex; justify-content: center; gap: 6px; margin-top: 1.5rem; }
+  .outro-puzzle { width: 18px; height: 26px; border-radius: 3px; }
+
+  /* ── Bottom nav ── */
+  .bottom-nav-wrap { background: white; border-top: 1px solid var(--border); padding: 1rem 2rem; }
+  .bottom-nav { display: flex; align-items: center; justify-content: space-between; max-width: 960px; margin: 0 auto; }
+  .nav-btn { padding: 8px 20px; border-radius: 8px; border: 1.5px solid var(--border); background: white; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--text); transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: var(--bg); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: var(--dark); color: white; border-color: var(--dark); }
+  .nav-btn.primary:hover:not(:disabled) { background: #2d2d45; }
+  .dots-row { display: flex; gap: 6px; }
+  .dot-ind { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all 0.15s; border: none; padding: 0; }
+  .dot-ind.active { transform: scale(1.4); }
+</style>
+</head>
+<body>
+
+<div class="top-stripe">
+  <span style="background:var(--orange)"></span>
+  <span style="background:var(--yellow)"></span>
+  <span style="background:var(--green)"></span>
+  <span style="background:var(--blue)"></span>
+</div>
+
+<div class="header">
+  <div style="display:flex;align-items:center">
+    <div class="header-logo">
+      <div class="puzzle" style="background:var(--orange)"></div>
+      <div class="puzzle" style="background:var(--yellow)"></div>
+      <div class="puzzle" style="background:var(--green)"></div>
+      <div class="puzzle" style="background:var(--blue)"></div>
+    </div>
+    <span class="header-title">Central City Neighborhood Partners</span>
+  </div>
+  <span class="slide-counter" id="counterText">Slide 1 of 9</span>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="nav-label">Sections</div>
+    <button class="nav-item active" onclick="goTo(0)" id="nav0"><span class="nav-dot" style="background:var(--orange)"></span>Cover</button>
+    <button class="nav-item" onclick="goTo(1)" id="nav1"><span class="nav-dot" style="background:var(--blue)"></span>Introduction</button>
+    <button class="nav-item" onclick="goTo(2)" id="nav2"><span class="nav-dot" style="background:var(--yellow)"></span>Online threats</button>
+    <button class="nav-item" onclick="goTo(3)" id="nav3"><span class="nav-dot" style="background:var(--orange)"></span>Safe habits</button>
+    <button class="nav-item" onclick="goTo(4)" id="nav4"><span class="nav-dot" style="background:var(--green)"></span>Passwords & 2FA</button>
+    <button class="nav-item" onclick="goTo(5)" id="nav5"><span class="nav-dot" style="background:var(--blue)"></span>Spot a scam</button>
+    <button class="nav-item" onclick="goTo(6)" id="nav6"><span class="nav-dot" style="background:var(--orange)"></span>If you get hacked</button>
+    <button class="nav-item" onclick="goTo(7)" id="nav7"><span class="nav-dot" style="background:var(--green)"></span>Your checklist</button>
+    <button class="nav-item" onclick="goTo(8)" id="nav8"><span class="nav-dot" style="background:var(--blue)"></span>Closing</button>
+  </div>
+
+  <div class="content">
+
+    <!-- SLIDE 0: COVER -->
+    <div class="slide active" id="s0">
+      <div class="cover">
+        <div class="cover-logo">
+          <div class="cover-puzzle" style="background:var(--orange)"></div>
+          <div class="cover-puzzle" style="background:var(--yellow)"></div>
+          <div class="cover-puzzle" style="background:var(--green)"></div>
+          <div class="cover-puzzle" style="background:var(--blue)"></div>
+        </div>
+        <div class="cover-title">Basics of<br><span>Cybersecurity</span></div>
+        <div class="cover-sub">A practical guide to staying safe online</div>
+        <div class="cover-divider">
+          <span style="background:var(--orange)"></span>
+          <span style="background:var(--yellow)"></span>
+          <span style="background:var(--green)"></span>
+          <span style="background:var(--blue)"></span>
+        </div>
+        <div class="cover-org">Central City Neighborhood Partners</div>
+        <div class="cover-badges">
+          <span class="cover-badge" style="background:var(--orange-light);color:#8a3010">Online Threats</span>
+          <span class="cover-badge" style="background:var(--yellow-light);color:#6a4e00">Safe Habits</span>
+          <span class="cover-badge" style="background:var(--green-light);color:#2d6b1a">Passwords & 2FA</span>
+          <span class="cover-badge" style="background:var(--blue-light);color:#0c3d7a">Scam Detection</span>
+          <span class="cover-badge" style="background:var(--orange-light);color:#8a3010">Recovery Steps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: INTRO -->
+    <div class="slide" id="s1">
+      <div class="slide-tag" style="color:var(--blue)">Getting started</div>
+      <div class="slide-title">What is cybersecurity?</div>
+      <div class="slide-sub">Understanding why it matters for everyone</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-num" style="color:var(--orange)">$10B+</div><div class="stat-text">lost to online scams every year in the US</div></div>
+        <div class="stat"><div class="stat-num" style="color:var(--green)">1 in 3</div><div class="stat-text">adults have experienced a security incident</div></div>
+        <div class="stat"><div class="stat-num" style="color:var(--blue)">3.4B</div><div class="stat-text">phishing emails are sent every single day</div></div>
+      </div>
+      <div class="card clickable" onclick="toggleCard(this)" style="border-left:4px solid var(--orange)">
+        <div class="card-head"><div class="card-icon" style="background:var(--orange-light)">🔒</div><div class="card-name">What is cybersecurity?</div><div class="card-chevron">▼</div></div>
+        <div class="card-body">Cybersecurity means protecting your computers, phones, and personal data from harm. Think of it as <strong>locking your digital doors</strong> — keeping strangers from stealing your information, your money, or your identity online.</div>
+      </div>
+      <div class="card clickable" onclick="toggleCard(this)" style="border-left:4px solid var(--yellow)">
+        <div class="card-head"><div class="card-icon" style="background:var(--yellow-light)">🌐</div><div class="card-name">Why does it matter for me?</div><div class="card-chevron">▼</div></div>
+        <div class="card-body">We use the internet every day for banking, shopping, email, and staying in touch with family. Hackers target <em>everyone</em> — not just businesses. Your personal information is valuable to criminals, and protecting it is simpler than you might think.</div>
+      </div>
+      <div class="card clickable" onclick="toggleCard(this)" style="border-left:4px solid var(--green)">
+        <div class="card-head"><div class="card-icon" style="background:var(--green-light)">✅</div><div class="card-name">The good news</div><div class="card-chevron">▼</div></div>
+        <div class="card-body">Most cyberattacks are preventable with a few simple habits. Using strong passwords, being cautious of unexpected messages, and keeping your software updated goes a very long way. This guide will show you exactly what to do.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THREATS -->
+    <div class="slide" id="s2">
+      <div class="slide-tag" style="color:var(--yellow)">Know your enemy</div>
+      <div class="slide-title">Common online threats</div>
+      <div class="slide-sub">Tap each category to explore — tap cards to expand</div>
+      <div class="tabs">
+        <button class="tab active" style="background:var(--orange);border-color:var(--orange);color:white" onclick="showTab('malware',this,'var(--orange)','white')">Malware & viruses</button>
+        <button class="tab" onclick="showTab('phishing',this,'var(--blue)','white')">Phishing emails</button>
+        <button class="tab" onclick="showTab('scams2',this,'var(--yellow)','#5a4500')">Scams & fraud</button>
+      </div>
+      <div class="tab-panel active" id="panel-malware">
+        <div class="card clickable" onclick="toggleCard(this)">
+          <div class="card-head"><div class="card-icon" style="background:var(--orange-light)">🦠</div><div class="card-name">Virus</div><div class="card-chevron">▼</div></div>
+          <div class="card-body">Attaches itself to your files and spreads when you open or share them. Can delete or corrupt your important photos and documents. Usually spread through email attachments and infected websites.</div>
+        </div>
+        <div class="card clickable" onclick="toggleCard(this)">
+          <div class="card-head"><div class="card-icon" style="background:var(--yellow-light)">🔐</div><div class="card-name">Ransomware</div><div class="card-chevron">▼</div></div>
+          <div class="card-body">Locks ALL your files and demands payment to get them back. Your photos, documents, and memories can be held hostage. <strong>Never pay the ransom</strong> — it does not guarantee you will get your files back. Contact an expert instead.</div>
+        </div>
+        <div class="card clickable" onclick="toggleCard(this)">
+          <div class="card-head"><div class="card-icon" style="background:var(--blue-light)">👁️</div><div class="card-name">Spyware</div><div class="card-chevron">▼</div></div>
+          <div class="card-body">Secretly watches everything you type and do online. Silently steals your passwords, bank account details, and personal information without you ever knowing it is there.</div>
+        </div>
+        <div class="tip" style="background:var(--orange-light);border-left:3px solid var(--orange)">
+          <div class="tip-icon">⚠️</div>
+          <div><strong>Warning signs:</strong> Your computer suddenly slows down, shows unexpected pop-ups, or programs keep crashing. Get it checked by someone you trust right away.</div>
+        </div>
+      </div>
+      <div class="tab-panel" id="panel-phishing">
+        <div class="email-mock">
+          <div class="email-header">
+            <div class="email-row"><span class="email-label">From:</span><span>security@your-bank-alert.net <span class="flag">red flag</span></span></div>
+            <div class="email-row"><span class="email-label">Subject:</span><span><strong>URGENT: Your account is locked!</strong> <span class="flag">red flag</span></span></div>
+          </div>
+          <div class="email-body">Dear Customer,<br><br>Your account has been flagged. Click below immediately or your account will be <strong>permanently closed</strong>.<br><br><span style="color:var(--orange);font-weight:600;text-decoration:underline">&gt;&gt; CLICK HERE TO VERIFY &lt;&lt;</span> <span class="flag">never click!</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0.75rem">
+          <div class="card" style="padding:0.75rem"><div style="font-size:13px;display:flex;gap:8px;align-items:center"><span style="color:var(--orange)">●</span>Sender email looks odd or misspelled</div></div>
+          <div class="card" style="padding:0.75rem"><div style="font-size:13px;display:flex;gap:8px;align-items:center"><span style="color:var(--orange)">●</span>Creates panic: "Act NOW or else!"</div></div>
+          <div class="card" style="padding:0.75rem"><div style="font-size:13px;display:flex;gap:8px;align-items:center"><span style="color:var(--orange)">●</span>Asks for passwords or personal info</div></div>
+          <div class="card" style="padding:0.75rem"><div style="font-size:13px;display:flex;gap:8px;align-items:center"><span style="color:var(--orange)">●</span>Links don't match the real company</div></div>
+        </div>
+        <div class="tip" style="background:var(--green-light);border-left:3px solid var(--green)">
+          <div class="tip-icon">✅</div>
+          <div>When in doubt — <strong>do NOT click.</strong> Call the company directly using the number on their official website.</div>
+        </div>
+      </div>
+      <div class="tab-panel" id="panel-scams2">
+        <div class="scam-grid">
+          <div class="scam-card" onclick="this.classList.toggle('expanded')"><div class="scam-title"><div class="scam-dot" style="background:var(--yellow)"></div>Prize / lottery scam</div><div class="scam-desc">You "won" a prize! To claim it, pay a small fee or share personal info. There is no prize — it is a trick to steal money.</div></div>
+          <div class="scam-card" onclick="this.classList.toggle('expanded')"><div class="scam-title"><div class="scam-dot" style="background:var(--orange)"></div>Tech support scam</div><div class="scam-desc">A pop-up or caller says your computer is infected. They ask for control or demand payment. Hang up and close the window.</div></div>
+          <div class="scam-card" onclick="this.classList.toggle('expanded')"><div class="scam-title"><div class="scam-dot" style="background:var(--blue)"></div>Romance scam</div><div class="scam-desc">Someone online builds a friendship then asks for money for an "emergency." Never send money to someone you have not met in person.</div></div>
+          <div class="scam-card" onclick="this.classList.toggle('expanded')"><div class="scam-title"><div class="scam-dot" style="background:var(--green)"></div>Delivery scam</div><div class="scam-desc">A text says your package is stuck. Click a link to release it — which leads to a fake site that steals your payment details.</div></div>
+        </div>
+        <div class="tip" style="background:var(--yellow-light);border-left:3px solid var(--yellow);margin-top:0.75rem">
+          <div class="tip-icon">💡</div>
+          <div>Golden rule: Legitimate companies will <strong>NEVER</strong> ask for gift card payments or wire transfers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: SAFE HABITS -->
+    <div class="slide" id="s3">
+      <div class="slide-tag" style="color:var(--orange)">Build good habits</div>
+      <div class="slide-title">Safe internet habits</div>
+      <div class="slide-sub">Simple actions that make a big difference every day</div>
+      <div class="info-grid">
+        <div class="info-card" style="border-left:3px solid var(--orange)">
+          <div class="info-card-title"><span style="font-size:18px">🔗</span> Don't click unknown links</div>
+          <div class="info-card-body">If you did not expect a message with a link — even from someone you know — do not click it. Accounts can be hacked and used to send fake links to your contacts.</div>
+        </div>
+        <div class="info-card" style="border-left:3px solid var(--yellow)">
+          <div class="info-card-title"><span style="font-size:18px">📶</span> Be careful on public Wi-Fi</div>
+          <div class="info-card-body">Coffee shops and libraries have open Wi-Fi that anyone can see. Avoid logging into your bank or entering passwords while on public networks.</div>
+        </div>
+        <div class="info-card" style="border-left:3px solid var(--green)">
+          <div class="info-card-title"><span style="font-size:18px">🔄</span> Keep software updated</div>
+          <div class="info-card-body">Updates fix security holes that hackers can sneak through. Always install updates on your phone and computer when prompted — don't delay them.</div>
+        </div>
+        <div class="info-card" style="border-left:3px solid var(--blue)">
+          <div class="info-card-title"><span style="font-size:18px">⬇️</span> Download from trusted sources</div>
+          <div class="info-card-body">Only install apps from official stores like the App Store or Google Play. Avoid downloading programs from random websites or pop-up ads.</div>
+        </div>
+        <div class="info-card" style="border-left:3px solid var(--orange)">
+          <div class="info-card-title"><span style="font-size:18px">🔒</span> Log out when you're done</div>
+          <div class="info-card-body">Especially on shared computers or tablets — always log out of your accounts when finished. Never save passwords on a device that others also use.</div>
+        </div>
+        <div class="info-card" style="border-left:3px solid var(--green)">
+          <div class="info-card-title"><span style="font-size:18px">🤔</span> Pause before you act</div>
+          <div class="info-card-body">If something feels urgent or too good to be true — stop. Take a breath and verify before clicking or sharing anything. Scammers rely on panic.</div>
+        </div>
+      </div>
+      <div class="tip" style="background:var(--blue-light);border-left:3px solid var(--blue)">
+        <div class="tip-icon">💡</div>
+        <div>A good rule of thumb: <strong>Stop, Think, and Verify</strong> before clicking any link, downloading any file, or sharing any personal information online.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: PASSWORDS -->
+    <div class="slide" id="s4">
+      <div class="slide-tag" style="color:var(--green)">Stay protected</div>
+      <div class="slide-title">Passwords & two-factor authentication</div>
+      <div class="slide-sub">Type a password below to test how strong it is</div>
+      <div style="margin-bottom:1.2rem">
+        <input type="password" id="pwInput" class="pw-input" placeholder="Type a password to test its strength..." oninput="checkPw()">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width:0%;background:var(--orange)"></div></div>
+        <div style="font-size:13px;color:var(--muted)" id="strengthLabel">Enter a password to see its strength</div>
+      </div>
+      <div class="two-col" style="margin-bottom:1rem">
+        <div class="pw-box" style="background:var(--orange-light)">
+          <div class="pw-box-title" style="color:#8a3010">Avoid these</div>
+          <div class="pw-example" style="color:#8a3010">password123<br>12345678<br>yourname1950<br>qwerty</div>
+        </div>
+        <div class="pw-box" style="background:var(--green-light)">
+          <div class="pw-box-title" style="color:#2d6b1a">Strong examples</div>
+          <div class="pw-example" style="color:#2d6b1a">BlueSky!Rain42Day<br>MyDog$Runs#Fast<br>Tr0uble$hooting22</div>
+        </div>
+      </div>
+      <div style="font-size:14px;font-weight:600;color:var(--dark);margin-bottom:8px">Password rules:</div>
+      <div class="card" style="padding:0.7rem 1rem;margin-bottom:6px;cursor:default"><div style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="color:var(--green);font-weight:700;font-size:18px">✓</span> At least 12 characters long</div></div>
+      <div class="card" style="padding:0.7rem 1rem;margin-bottom:6px;cursor:default"><div style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="color:var(--green);font-weight:700;font-size:18px">✓</span> Mix uppercase, lowercase, numbers, and symbols like ! # $</div></div>
+      <div class="card" style="padding:0.7rem 1rem;margin-bottom:1rem;cursor:default"><div style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="color:var(--green);font-weight:700;font-size:18px">✓</span> Never use the same password on two different accounts</div></div>
+      <div class="tip" style="background:var(--blue-light);border-left:3px solid var(--blue)">
+        <div class="tip-icon">📱</div>
+        <div><strong>Two-factor authentication (2FA):</strong> After your password, a short code is sent to your phone. Even if someone steals your password they cannot log in without that code. Turn it on for your email and bank accounts today.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: SPOT A SCAM STEP BY STEP -->
+    <div class="slide" id="s5">
+      <div class="slide-tag" style="color:var(--blue)">Step by step</div>
+      <div class="slide-title">How to spot a scam</div>
+      <div class="slide-sub">Follow these steps any time something feels suspicious</div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num" style="background:var(--orange)">1</div>
+          <div class="step-content">
+            <div class="step-title">Stop — don't react immediately</div>
+            <div class="step-desc">Scammers create urgency on purpose. Before you do anything, take a breath. Legitimate companies give you time to respond. Panic is the scammer's best tool.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--yellow)">2</div>
+          <div class="step-content">
+            <div class="step-title">Check who it's really from</div>
+            <div class="step-desc">Look closely at the sender's email address — not just the name. Real companies use their official domain (e.g. @chase.com), not @gmail.com or odd misspellings like @cha5e.com.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--green)">3</div>
+          <div class="step-content">
+            <div class="step-title">Look for pressure tactics</div>
+            <div class="step-desc">Phrases like "Your account will be closed in 24 hours," "Act now," or "You've been selected" are red flags. Real companies don't threaten or rush you like this.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--blue)">4</div>
+          <div class="step-content">
+            <div class="step-title">Don't click — go directly to the website</div>
+            <div class="step-desc">Instead of clicking a link in a message, open your browser and type the company's website address yourself. Log in from there to check if there's really a problem.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--orange)">5</div>
+          <div class="step-content">
+            <div class="step-title">Call the company directly</div>
+            <div class="step-desc">Use the phone number on their official website or the back of your card — not any number given in the suspicious message. Ask them if the message is real.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--green)">6</div>
+          <div class="step-content">
+            <div class="step-title">Tell someone you trust</div>
+            <div class="step-desc">If you're unsure, ask a family member or friend before doing anything. Talking it through with someone else often makes the scam obvious. You are never silly for asking.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip" style="background:var(--orange-light);border-left:3px solid var(--orange)">
+        <div class="tip-icon">🚫</div>
+        <div><strong>Never share:</strong> your Social Security number, bank account numbers, passwords, or one-time codes with anyone who contacts you — no matter how official they sound.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: IF YOU GET HACKED -->
+    <div class="slide" id="s6">
+      <div class="slide-tag" style="color:var(--orange)">Don't panic</div>
+      <div class="slide-title">What to do if you get hacked</div>
+      <div class="slide-sub">Act quickly and calmly — most situations can be fixed</div>
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num" style="background:var(--orange)">1</div>
+          <div class="step-content">
+            <div class="step-title">Change your passwords immediately</div>
+            <div class="step-desc">Start with your email, then your bank and any account that uses the same password. Do this from a different, trusted device if possible.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--yellow)">2</div>
+          <div class="step-content">
+            <div class="step-title">Contact your bank right away</div>
+            <div class="step-desc">If financial information may have been stolen, call your bank immediately using the number on the back of your card. Ask them to watch for suspicious activity and consider freezing your account temporarily.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--green)">3</div>
+          <div class="step-content">
+            <div class="step-title">Run a virus scan on your device</div>
+            <div class="step-desc">Use trusted security software such as Windows Defender, Malwarebytes, or ask someone you trust to help. This will find and remove any harmful programs that may have been installed.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--blue)">4</div>
+          <div class="step-content">
+            <div class="step-title">Turn on two-factor authentication</div>
+            <div class="step-desc">Now is the time to add this extra layer of protection to every important account. Even if hackers get your password again, they still won't be able to get in.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--orange)">5</div>
+          <div class="step-content">
+            <div class="step-title">Report it</div>
+            <div class="step-desc">Report online scams to the FTC at <strong>reportfraud.ftc.gov</strong>. If your identity was stolen, visit <strong>identitytheft.gov</strong> for a personal recovery plan. You can also call 1-877-382-4357 for help.</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--green)">6</div>
+          <div class="step-content">
+            <div class="step-title">Tell people in your contacts</div>
+            <div class="step-desc">If your email or social media was hacked, let your contacts know. Hackers may use your account to send scam messages to people who trust you.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip" style="background:var(--green-light);border-left:3px solid var(--green)">
+        <div class="tip-icon">✅</div>
+        <div><strong>Remember:</strong> Getting hacked can happen to anyone. What matters is acting quickly. You are not alone — help is available and most situations can be recovered from.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: CHECKLIST -->
+    <div class="slide" id="s7">
+      <div class="slide-tag" style="color:var(--green)">Take action</div>
+      <div class="slide-title">Your personal checklist</div>
+      <div class="slide-sub">Tap each item to mark it complete</div>
+      <ul class="checklist" id="checklist">
+        <li class="check-item" onclick="toggleCheck(this,'orange')"><div class="check-circle" style="border-color:var(--orange)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Use passwords with 12+ characters mixing letters, numbers and symbols</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'yellow')"><div class="check-circle" style="border-color:var(--yellow)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Never reuse the same password on two different accounts</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'green')"><div class="check-circle" style="border-color:var(--green)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Turn on two-factor authentication (2FA) on email and banking apps</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'blue')"><div class="check-circle" style="border-color:var(--blue)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Keep your phone and computer software updated regularly</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'orange')"><div class="check-circle" style="border-color:var(--orange)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Never click links in unexpected emails or text messages</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'yellow')"><div class="check-circle" style="border-color:var(--yellow)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Avoid banking on public Wi-Fi in coffee shops or libraries</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'green')"><div class="check-circle" style="border-color:var(--green)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Stop, Think, and Verify before clicking or sharing anything suspicious</span></li>
+        <li class="check-item" onclick="toggleCheck(this,'blue')"><div class="check-circle" style="border-color:var(--blue)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="check-text">Ask a trusted friend or family member if something seems suspicious</span></li>
+      </ul>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-text" id="progressText">0 of 8 completed — tap items above to check them off</div>
+    </div>
+
+    <!-- SLIDE 8: OUTRO -->
+    <div class="slide" id="s8">
+      <div class="outro">
+        <div style="font-size:40px;margin-bottom:1rem">🛡️</div>
+        <div class="outro-title">You're more protected now.</div>
+        <div class="outro-sub">Cybersecurity doesn't have to be complicated.<br>Small, consistent habits keep you safe online.</div>
+        <div class="outro-cards">
+          <div class="outro-card">
+            <div class="outro-card-num" style="color:var(--orange)">Stop</div>
+            <div class="outro-card-text">Pause before clicking any link or sharing any information</div>
+          </div>
+          <div class="outro-card">
+            <div class="outro-card-num" style="color:var(--green)">Think</div>
+            <div class="outro-card-text">Ask yourself — did I expect this message? Does it make sense?</div>
+          </div>
+          <div class="outro-card">
+            <div class="outro-card-num" style="color:var(--blue)">Verify</div>
+            <div class="outro-card-text">Call the company directly or ask someone you trust before acting</div>
+          </div>
+        </div>
+        <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;margin-bottom:1.2rem;text-align:left">
+          <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Helpful resources</div>
+          <div style="font-size:14px;line-height:2;color:var(--text)">
+            📋 Report a scam: <strong>reportfraud.ftc.gov</strong><br>
+            🪪 Identity theft help: <strong>identitytheft.gov</strong><br>
+            📞 FTC helpline: <strong>1-877-382-4357</strong><br>
+            🔐 Free cybersecurity tips: <strong>staysafeonline.org</strong>
+          </div>
+        </div>
+        <div class="outro-logo">
+          <div class="outro-puzzle" style="background:var(--orange)"></div>
+          <div class="outro-puzzle" style="background:var(--yellow)"></div>
+          <div class="outro-puzzle" style="background:var(--green)"></div>
+          <div class="outro-puzzle" style="background:var(--blue)"></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase">Central City Neighborhood Partners</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="bottom-nav-wrap">
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="goSlide(-1)" disabled>&#8592; Back</button>
+    <div class="dots-row" id="dotsRow"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goSlide(1)">Next &#8594;</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 9;
+const COLORS = ['orange','orange','yellow','orange','green','blue','orange','green','blue'];
+let cur = 0;
+
+const dotsRow = document.getElementById('dotsRow');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('button');
+  d.className = 'dot-ind' + (i === 0 ? ' active' : '');
+  if (i === 0) d.style.background = 'var(--orange)';
+  d.onclick = () => goTo(i);
+  dotsRow.appendChild(d);
+}
+
+function goTo(n) {
+  document.getElementById('s' + cur).classList.remove('active');
+  document.getElementById('nav' + cur).classList.remove('active');
+  dotsRow.children[cur].classList.remove('active');
+  dotsRow.children[cur].style.background = '';
+  cur = n;
+  document.getElementById('s' + cur).classList.add('active');
+  document.getElementById('nav' + cur).classList.add('active');
+  dotsRow.children[cur].classList.add('active');
+  dotsRow.children[cur].style.background = 'var(--' + COLORS[cur] + ')';
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === TOTAL - 1;
+  document.getElementById('counterText').textContent = 'Slide ' + (cur + 1) + ' of ' + TOTAL;
+  window.scrollTo(0, 0);
+}
+
+function goSlide(d) { goTo(cur + d); }
+
+function toggleCard(el) { el.classList.toggle('expanded'); }
+
+function showTab(id, btn, bg, textColor) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('active');
+    t.style.background = '';
+    t.style.borderColor = '';
+    t.style.color = '';
+  });
+  btn.classList.add('active');
+  btn.style.background = bg;
+  btn.style.borderColor = bg;
+  btn.style.color = textColor;
+}
+
+function checkPw() {
+  const pw = document.getElementById('pwInput').value;
+  let score = 0;
+  if (pw.length >= 12) score += 2; else if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const pct = Math.round((score / 5) * 100);
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  fill.style.width = pct + '%';
+  const levels = [
+    { max: 1, color: 'var(--orange)', text: 'Very weak — try adding more characters and symbols' },
+    { max: 2, color: 'var(--yellow)', text: 'Weak — add uppercase letters and symbols' },
+    { max: 3, color: 'var(--yellow)', text: 'Fair — getting better, keep adding variety' },
+    { max: 4, color: 'var(--green)', text: 'Strong password!' },
+    { max: 99, color: 'var(--blue)', text: 'Excellent password! Very well done.' }
+  ];
+  const lvl = levels.find(l => score <= l.max);
+  fill.style.background = lvl.color;
+  label.textContent = pw ? lvl.text : 'Enter a password to see its strength';
+}
+
+function toggleCheck(li, color) {
+  li.classList.toggle('done');
+  const circle = li.querySelector('.check-circle');
+  circle.classList.toggle('done');
+  circle.style.background = circle.classList.contains('done') ? 'var(--' + color + ')' : 'transparent';
+  const done = document.querySelectorAll('.check-item.done').length;
+  const total = document.querySelectorAll('.check-item').length;
+  document.getElementById('progressFill').style.width = Math.round((done / total) * 100) + '%';
+  document.getElementById('progressText').textContent = done === total
+    ? 'All ' + total + ' completed — great work!'
+    : done + ' of ' + total + ' completed';
+}
+</script>
+</body>
+</html>
